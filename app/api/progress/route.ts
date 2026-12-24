@@ -1,0 +1,4 @@
+import {NextResponse} from 'next/server';import {saveProgress,getProgress,supabaseConfigured} from '../../../lib/db';
+export const dynamic='force-dynamic';
+export async function GET(req:Request){const id=new URL(req.url).searchParams.get('deviceId')||'';if(!/^[a-zA-Z0-9-]{8,80}$/.test(id))return NextResponse.json({error:'invalid deviceId'},{status:400});return NextResponse.json({source:supabaseConfigured()?'supabase':'local-only',data:await getProgress(id)})}
+export async function POST(req:Request){const b=await req.json().catch(()=>null);if(!b||!/^[a-zA-Z0-9-]{8,80}$/.test(b.deviceId||'')||typeof b.progress!=='object')return NextResponse.json({error:'invalid progress'},{status:400});const saved=await saveProgress(b.deviceId,b.progress);return NextResponse.json({ok:true,synced:saved,mode:saved?'supabase':'local-only'})}
